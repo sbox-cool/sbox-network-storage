@@ -60,7 +60,7 @@ definition:
   steps: []
 ```
 
-Existing JSON resources stay readable and pushable; new and pulled resources are written as YAML.
+Existing JSON resources stay readable and pushable; new resources are written as YAML. A pull keeps a `.json` source as JSON when the server sends JSON. When a pull writes YAML over a `.json` source, the YAML goes to `<id>.<kind>.yml`, the `.json` is removed, and the pull backup keeps the old file.
 JSON is not converted to YAML automatically. The full model is in
 [source-authoring.md](../source-authoring.md) and
 [source-authoring.schema.json](../source-authoring.schema.json), with examples in

@@ -31,14 +31,40 @@ public static partial class SyncToolConfig
 			return null;
 
 		var folder = SourceFolderForKind( kind );
-		var fileName = SourceFileNameForResource( kind, id, sourcePath );
-		var relativePath = $"{folder}/{fileName}";
 		var absoluteDir = Abs( folder );
 		if ( !Directory.Exists( absoluteDir ) )
 			Directory.CreateDirectory( absoluteDir );
 
+		// A legacy .json source for this id is replaced in place by JSON text, or migrated to YAML and removed.
+		var legacyJson = FindLegacyJsonSource( kind, id, absoluteDir );
+		var fileName = SyncToolSourceNaming.LegacyJsonTargetFileName( kind, id, legacyJson == null ? null : Path.GetFileName( legacyJson ), SyncToolSourceNaming.IsJsonText( sourceText ) )
+			?? SourceFileNameForResource( kind, id, sourcePath );
+		var relativePath = $"{folder}/{fileName}";
+
 		File.WriteAllText( Abs( relativePath ), sourceText );
+		RemoveLegacyJsonReplacedBy( legacyJson, fileName );
 		return relativePath;
+	}
+
+	/// <summary>
+	/// The id's active local source when it is a legacy .json file, else null. It uses the same choice as
+	/// FindPayloadSourceFiles (YAML preferred), so a pull replaces the file the Sync window backs up.
+	/// </summary>
+	public static string FindLegacyJsonSource( string kind, string id, string absoluteDir )
+	{
+		if ( !Directory.Exists( absoluteDir ) )
+			return null;
+
+		var active = FindPayloadSourceFiles( kind, absoluteDir )
+			.FirstOrDefault( path => string.Equals( ResourceIdFromFilePath( path, kind ), id, StringComparison.OrdinalIgnoreCase ) );
+		return SyncToolSourceNaming.IsLegacyJsonFile( active ) ? active : null;
+	}
+
+	/// <summary>Removes a legacy JSON source that a pull replaced with a file of another name, so the id keeps one source.</summary>
+	public static void RemoveLegacyJsonReplacedBy( string legacyJson, string fileName )
+	{
+		if ( legacyJson != null && !Path.GetFileName( legacyJson ).Equals( fileName, StringComparison.OrdinalIgnoreCase ) )
+			File.Delete( legacyJson );
 	}
 
 	public static List<SourceSummary> LoadSourceSummaries( string kind )
@@ -532,7 +558,7 @@ public static partial class SyncToolConfig
 			|| incomingName.EndsWith( $".{kind}.yml", StringComparison.OrdinalIgnoreCase ) )
 			return incomingName;
 
-		return $"{SafeResourceFileName( id )}.{kind}.yml";
+		return SyncToolSourceNaming.DefaultFileName( kind, id );
 	}
 
 	private static string SourceIdFromFileName( string kind, string fileName )
@@ -543,15 +569,6 @@ public static partial class SyncToolConfig
 				return fileName[..^suffix.Length];
 		}
 		return Path.GetFileNameWithoutExtension( fileName );
-	}
-
-	private static string SafeResourceFileName( string value )
-	{
-		var chars = (value ?? "unknown")
-			.Select( ch => char.IsLetterOrDigit( ch ) || ch is '_' or '-' or '.' ? ch : '_' )
-			.ToArray();
-		var safe = new string( chars ).Trim( '.' );
-		return string.IsNullOrWhiteSpace( safe ) ? "unknown" : safe;
 	}
 
 	private static string UnquoteYamlScalar( string value )

@@ -144,6 +144,7 @@ public static class SyncToolPullWriter
 			_ => SyncToolConfig.SyncToolsPath
 		};
 		var absoluteFolder = SyncToolConfig.Abs( folder );
+		var legacyJson = SyncToolConfig.FindLegacyJsonSource( kind, id, absoluteFolder );
 		var path = FindExistingSourcePath( absoluteFolder, kind, id )
 			?? Path.Combine( absoluteFolder, $"{id}.{kind}.yml" );
 		var dir = Path.GetDirectoryName( path );
@@ -151,6 +152,7 @@ public static class SyncToolPullWriter
 			Directory.CreateDirectory( dir );
 
 		File.WriteAllText( path, BuildSourceText( kind, id, envelope ) );
+		SyncToolConfig.RemoveLegacyJsonReplacedBy( legacyJson, Path.GetFileName( path ) );
 		if ( scriptFileName != null )
 			SyncToolConfig.WriteEndpointScriptFile( dir, scriptFileName, scriptText );
 	}
