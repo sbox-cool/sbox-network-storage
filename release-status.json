@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-30T09:27:48.438Z",
+  "generatedAt": "2026-11-30T22:31:39.927Z",
   "library": {
     "published": {
       "revision": 429205,
@@ -14,9 +14,9 @@
       "commit": "aa4d2ab8b37a8010cff56266db70bd26e01d2b1e",
       "committedAt": "2026-11-30T09:26:41Z",
       "ci": {
-        "conclusion": "pending",
-        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/46390574348",
-        "engine": null
+        "conclusion": "success",
+        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/46457026111",
+        "engine": "sbox-public@5a6a84bbe6547ef82dfe1e59310e4720ff78a0e6"
       }
     },
     "pending": [
@@ -46,7 +46,7 @@
       "url": "https://github.com/Facepunch/sbox-public/tree/26.11.24"
     },
     "libraryBehind": true,
-    "daysBehind": 5
+    "daysBehind": 6
   },
   "server": {
     "latestRelease": {
@@ -55,10 +55,52 @@
       "url": "https://github.com/sbox-cool/sbox-network-storage-server/releases/tag/v0.5.14"
     },
     "main": {
-      "commit": "b8e4f49e5664a6b6a6350597466e70ad72654641",
-      "committedAt": "2026-11-30T09:26:57Z"
+      "commit": "a04196909ff48aa776a7de0d62815c3265877327",
+      "committedAt": "2026-11-30T10:15:56Z"
     },
     "pending": [
+      {
+        "number": 299,
+        "title": "Bump JsonSchema.Net from 9.7.0 to 9.7.1",
+        "mergedAt": "2026-11-30T10:15:56Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/299"
+      },
+      {
+        "number": 298,
+        "title": "Bump Jint from 4.18.1 to 4.18.2",
+        "mergedAt": "2026-11-30T10:15:24Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/298"
+      },
+      {
+        "number": 300,
+        "title": "Keep Dependabot on the .NET 10 LTS line",
+        "mergedAt": "2026-11-30T10:11:03Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/300"
+      },
+      {
+        "number": 297,
+        "title": "Bump AWSSDK.S3 from 4.1.2.1 to 4.1.3",
+        "mergedAt": "2026-11-30T10:07:37Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/297"
+      },
+      {
+        "number": 295,
+        "title": "Bump sigstore/cosign-installer from 4.1.2 to 4.1.4",
+        "mergedAt": "2026-11-30T10:01:43Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/295"
+      },
+      {
+        "number": 294,
+        "title": "Bump the codeql-action group with 2 updates",
+        "mergedAt": "2026-11-30T09:58:00Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/294"
+      },
+      {
+        "number": 293,
+        "title": "e2e: skip dev logs_requests on servers without dev tools (fixes oldest-leg pipe failure)",
+        "mergedAt": "2026-11-30T09:45:36Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/293"
+      },
       {
         "number": 292,
         "title": "Group codeql-action Dependabot updates",
