@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-30T08:18:50.349Z",
+  "generatedAt": "2026-11-30T09:27:48.438Z",
   "library": {
     "published": {
       "revision": 429205,
@@ -11,15 +11,21 @@
     },
     "main": {
       "version": "1.2.1",
-      "commit": "085ca2916500aba5715293de9161e17c365cf56d",
-      "committedAt": "2026-11-03T05:35:37Z",
+      "commit": "aa4d2ab8b37a8010cff56266db70bd26e01d2b1e",
+      "committedAt": "2026-11-30T09:26:41Z",
       "ci": {
-        "conclusion": "failure",
-        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/46268814505",
-        "engine": "sbox-public@e9d25d0d957776c57dbc4833c8d48857e31d0daa"
+        "conclusion": "pending",
+        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/46390574348",
+        "engine": null
       }
     },
     "pending": [
+      {
+        "number": 113,
+        "title": "Sync Tool: replace legacy JSON sources on pull",
+        "mergedAt": "2026-11-30T09:26:42Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage/pull/113"
+      },
       {
         "number": 105,
         "title": "1.2.1: complete library backlog fixes for native Windows testing",
@@ -49,10 +55,59 @@
       "url": "https://github.com/sbox-cool/sbox-network-storage-server/releases/tag/v0.5.14"
     },
     "main": {
-      "commit": "1a990276fc373a296e8af3bd9b98fdda9a43e2e1",
-      "committedAt": "2026-11-11T07:11:43Z"
+      "commit": "b8e4f49e5664a6b6a6350597466e70ad72654641",
+      "committedAt": "2026-11-30T09:26:57Z"
     },
-    "pending": [],
-    "pendingSince": null
+    "pending": [
+      {
+        "number": 292,
+        "title": "Group codeql-action Dependabot updates",
+        "mergedAt": "2026-11-30T09:26:58Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/292"
+      },
+      {
+        "number": 291,
+        "title": "Bump Jint from 4.17.0 to 4.18.1",
+        "mergedAt": "2026-11-30T09:17:13Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/291"
+      },
+      {
+        "number": 270,
+        "title": "Bump actions/setup-dotnet from 6.0.0 to 6.1.0",
+        "mergedAt": "2026-11-30T09:00:46Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/270"
+      },
+      {
+        "number": 279,
+        "title": "Bump softprops/action-gh-release from 3.0.3 to 3.0.4",
+        "mergedAt": "2026-11-30T09:00:40Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/279"
+      },
+      {
+        "number": 280,
+        "title": "Bump docker/login-action from 4.6.0 to 4.8.0",
+        "mergedAt": "2026-11-30T09:00:35Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/280"
+      },
+      {
+        "number": 284,
+        "title": "Bump the test-tooling group with 1 update",
+        "mergedAt": "2026-11-30T09:00:28Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/284"
+      },
+      {
+        "number": 286,
+        "title": "Bump JsonSchema.Net from 9.5.0 to 9.7.0",
+        "mergedAt": "2026-11-30T09:00:22Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/286"
+      },
+      {
+        "number": 290,
+        "title": "Bump AWSSDK.S3 from 4.0.104.8 to 4.1.2.1",
+        "mergedAt": "2026-11-30T09:00:16Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/290"
+      }
+    ],
+    "pendingSince": "2026-11-30T09:00:16Z"
   }
 }
