@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-08T07:40:48.885Z",
+  "generatedAt": "2026-12-08T20:24:15.814Z",
   "library": {
     "published": {
       "revision": 429205,
@@ -15,8 +15,8 @@
       "committedAt": "2026-11-30T09:26:41Z",
       "ci": {
         "conclusion": "success",
-        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/47861347199",
-        "engine": "sbox-public@234b1c9bff93c0361bf7be7e30cb5d01a0969f13"
+        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/48098201694",
+        "engine": "sbox-public@469083bfaaef62f2568c1365d0a5a581c7dcdf24"
       }
     },
     "pending": [
