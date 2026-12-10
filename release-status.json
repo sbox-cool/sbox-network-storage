@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-09T20:54:58.844Z",
+  "generatedAt": "2026-12-10T09:33:40.661Z",
   "library": {
     "published": {
       "revision": 429205,
@@ -46,7 +46,7 @@
       "url": "https://github.com/Facepunch/sbox-public/tree/26.12.08"
     },
     "libraryBehind": true,
-    "daysBehind": 0
+    "daysBehind": 1
   },
   "server": {
     "latestRelease": {
