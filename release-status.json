@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-16T01:09:11.275Z",
+  "generatedAt": "2026-12-16T12:22:26.259Z",
   "library": {
     "published": {
       "revision": 429205,
@@ -14,9 +14,9 @@
       "commit": "aa4d2ab8b37a8010cff56266db70bd26e01d2b1e",
       "committedAt": "2026-11-30T09:26:41Z",
       "ci": {
-        "conclusion": "pending",
+        "conclusion": "failure",
         "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/49685481092",
-        "engine": null
+        "engine": "sbox-public@7f09b1c040ac9ea2ef58e4ea2547b1bfe689bcfe"
       }
     },
     "pending": [
@@ -46,7 +46,7 @@
       "url": "https://github.com/Facepunch/sbox-public/tree/26.12.15"
     },
     "libraryBehind": true,
-    "daysBehind": 0
+    "daysBehind": 1
   },
   "server": {
     "latestRelease": {
@@ -55,10 +55,40 @@
       "url": "https://github.com/sbox-cool/sbox-network-storage-server/releases/tag/v0.5.14"
     },
     "main": {
-      "commit": "a04196909ff48aa776a7de0d62815c3265877327",
-      "committedAt": "2026-11-30T10:15:56Z"
+      "commit": "b5fbf779e1d5e7dbc860292e9af7cc47041d48cd",
+      "committedAt": "2026-12-16T09:31:59Z"
     },
     "pending": [
+      {
+        "number": 309,
+        "title": "Bump YamlDotNet from 18.1.0 to 18.1.1",
+        "mergedAt": "2026-12-16T09:32:00Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/309"
+      },
+      {
+        "number": 306,
+        "title": "Bump the microsoft-runtime group with 12 updates",
+        "mergedAt": "2026-12-16T09:31:44Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/306"
+      },
+      {
+        "number": 307,
+        "title": "Bump the test-tooling group with 2 updates",
+        "mergedAt": "2026-12-16T09:31:34Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/307"
+      },
+      {
+        "number": 302,
+        "title": "Bump softprops/action-gh-release from 3.0.4 to 3.0.5",
+        "mergedAt": "2026-12-16T09:31:23Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/302"
+      },
+      {
+        "number": 296,
+        "title": "Read the encryption keyring on every call so rotation is seen at once",
+        "mergedAt": "2026-12-16T07:27:13Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/296"
+      },
       {
         "number": 299,
         "title": "Bump JsonSchema.Net from 9.7.0 to 9.7.1",
