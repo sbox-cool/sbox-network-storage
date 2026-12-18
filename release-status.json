@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-18T18:53:02.540Z",
+  "generatedAt": "2026-12-18T22:45:59.132Z",
   "library": {
     "published": {
       "revision": 429205,
@@ -55,10 +55,34 @@
       "url": "https://github.com/sbox-cool/sbox-network-storage-server/releases/tag/v0.5.14"
     },
     "main": {
-      "commit": "b5fbf779e1d5e7dbc860292e9af7cc47041d48cd",
-      "committedAt": "2026-12-16T09:31:59Z"
+      "commit": "963342f8b0b0d3a48b4b922b533f00d7cfb196e1",
+      "committedAt": "2026-12-18T21:26:12Z"
     },
     "pending": [
+      {
+        "number": 311,
+        "title": "Bump softprops/action-gh-release from 3.0.5 to 3.0.6",
+        "mergedAt": "2026-12-18T21:26:13Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/311"
+      },
+      {
+        "number": 313,
+        "title": "Bump JsonSchema.Net from 9.7.1 to 9.7.3",
+        "mergedAt": "2026-12-18T19:27:16Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/313"
+      },
+      {
+        "number": 312,
+        "title": "Bump AWSSDK.S3 from 4.1.3 to 4.1.100.1",
+        "mergedAt": "2026-12-18T19:26:56Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/312"
+      },
+      {
+        "number": 310,
+        "title": "Bump the codeql-action group with 2 updates",
+        "mergedAt": "2026-12-18T19:26:36Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage-server/pull/310"
+      },
       {
         "number": 309,
         "title": "Bump YamlDotNet from 18.1.0 to 18.1.1",
