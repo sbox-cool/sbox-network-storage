@@ -1,0 +1,35 @@
+name: Release
+
+# Pushing vX.Y.Z builds the source-install zip from the tagged commit and publishes it as the latest
+# GitHub release. The editor's "Check for Updates" installs from here. See docs/releasing.md.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 tools/package.py --out dist
+          if [ ! -f "dist/network-storage-${TAG#v}.zip" ]; then
+            echo "::error::Tag $TAG does not match LibraryVersion ($(ls dist))"
+            exit 1
+          fi
+          gh release create "$TAG" dist/*.zip dist/SHA256SUMS --verify-tag --latest --title "Network Storage ${TAG#v}" --generate-notes

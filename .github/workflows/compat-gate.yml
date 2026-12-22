@@ -445,22 +445,16 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Resolve newest published library revision
+      - name: Resolve latest library release
         id: rev
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' \
-            | grep -E '^r[0-9]+$' | sed 's/^r//' | sort -n | tail -n 1 || true)
-          if [ -z "$tag" ]; then
-            echo "::notice::The library has no r<revision> release yet; published-revision leg skipped."
-            echo "ref=" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=r$tag" >> "$GITHUB_OUTPUT"
-            echo "Published library revision: r$tag"
-          fi
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq '.tagName')
+          echo "ref=$tag" >> "$GITHUB_OUTPUT"
+          echo "Latest library release: $tag"
 
       - name: Checkout server (run.cs and main build)
         if: steps.rev.outputs.ref != ''
@@ -568,8 +562,7 @@ jobs:
         run: |
           set -euo pipefail
           server_tag=$(gh release view --repo "$SERVER_REPO" --json tagName --jq '.tagName')
-          rev=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' \
-            | grep -E '^r[0-9]+$' | sed 's/^r//' | sort -n | tail -n 1 || true)
+          library_tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq '.tagName')
 
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
             --jq '.jobs[] | select(.conclusion == "failure") | .name' > failed.txt
@@ -580,7 +573,7 @@ jobs:
               "Engine (server latest-release)") title="Nightly compat failure: library main x server $server_tag" ;;
               "Engine (server main)") title="Nightly compat failure: library main x server main" ;;
               "Engine (server oldest-supported)") title="Nightly compat failure: library main x oldest supported server" ;;
-              "Engine (published revision)") title="Nightly compat failure: library r$rev x server $server_tag" ;;
+              "Engine (published revision)") title="Nightly compat failure: library $library_tag x server $server_tag" ;;
               *) continue ;;
             esac
             body=$(printf '%s\n' \

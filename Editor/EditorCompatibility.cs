@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
@@ -10,9 +8,9 @@ using Sandbox;
 
 /// <summary>
 /// Editor-only compatibility prompts for Setup and the Sync Tool. Reads <c>/v3/server-info</c>,
-/// the <c>x-ns-library-status</c> header and the newest published package revision, and turns them
+/// the <c>x-ns-library-status</c> header and the newest library release, and turns them
 /// into one notice. Nothing here runs in play mode or in a published game (this assembly is editor-only),
-/// and every lookup failure (offline, older server, no package) leaves the state silent and non-blocking.
+/// and every lookup failure (offline, older server, no release) leaves the state silent and non-blocking.
 /// </summary>
 public static class EditorCompatibility
 {
@@ -65,9 +63,8 @@ public static class EditorCompatibility
 		$"This library ({NetworkStorage.LibraryVersion}) is {Status} for this server, so Push All is disabled. Pull and Test Live still work.";
 
 	public static string PushBlockedSteps =>
-		"1. Open Library Manager and update 'Network Storage' (sbox.game/sboxcool/network-storage).\n" +
-		"2. If Library Manager cannot update it, delete the whole Libraries/sboxcool.network-storage folder and install the library again. " +
-		"Replacing only some files causes duplicate-definition errors (CS0121).\n" +
+		"1. Run Editor > Network Storage > Check for Updates.\n" +
+		$"2. If that fails, delete {LibraryUpdater.CodeFolder} and {LibraryUpdater.EditorFolder} and extract the latest release zip into the project folder ({LibraryUpdater.ReleasesUrl}).\n" +
 		"3. Restart the editor and reopen the Sync Tool.";
 
 	/// <summary>
@@ -86,7 +83,7 @@ public static class EditorCompatibility
 		return notice;
 	}
 
-	/// <summary>Reads server-info and the package feed. Safe to call whenever a window opens or Connected is shown.</summary>
+	/// <summary>Reads server-info and the release feed. Safe to call whenever a window opens or Connected is shown.</summary>
 	public static async Task RefreshAsync()
 	{
 		if ( !SyncToolConfig.IsValid ) return;
@@ -137,48 +134,57 @@ public static class EditorCompatibility
 			Log.Info( $"[NetworkStorage] Compatibility check skipped: {ex.Message}" );
 		}
 
-		long? latestRevision = null;
+		string latestVersion = null;
 		try
 		{
-			var package = await Package.FetchAsync( "sboxcool.network-storage", false );
-			latestRevision = package?.Revision?.VersionId;
+			latestVersion = (await LibraryUpdater.FetchLatestAsync())?.Version;
 		}
 		catch ( Exception ex )
 		{
-			Log.Info( $"[NetworkStorage] Library package lookup skipped: {ex.Message}" );
+			Log.Info( $"[NetworkStorage] Library release lookup skipped: {ex.Message}" );
 		}
 
 		if ( generation != _generation ) return;
 		Status = status ?? "unknown";
 		ServerVersion = version;
-		Current = Evaluate( Status, NetworkStorage.LibraryVersion, ReadLocalRevision( SyncToolConfig.ProjectRoot ), latestRevision, sunset, version, capabilities, minimum );
+		Current = Evaluate( Status, NetworkStorage.LibraryVersion, latestVersion, sunset, version, capabilities, minimum );
 	}
 
 	/// <summary>Pure decision logic, kept free of editor and network calls so it can be unit tested.</summary>
-	public static Notice Evaluate( string status, string libraryVersion, long? localRevision, long? latestRevision, string sunset,
+	public static Notice Evaluate( string status, string libraryVersion, string latestVersion, string sunset,
 		string serverVersion, IReadOnlyCollection<string> capabilities, string serverMinimum )
 	{
-		var packageNewer = localRevision.HasValue && latestRevision.HasValue && latestRevision.Value > localRevision.Value;
-		var update = packageNewer ? $" A newer revision (1.0.{latestRevision}) is published. Restart the editor after updating." : "";
+		var newer = LibraryUpdater.IsNewer( latestVersion, libraryVersion );
+		var update = newer ? $" Version {latestVersion} is available: Editor > Network Storage > Check for Updates." : "";
 		var serverWarning = ServerWarning( serverVersion, capabilities );
 		switch ( status )
 		{
 			case "blocked":
-				return new Notice( "error", "Library blocked", $"Library {libraryVersion} is blocked by this server. Update 'Network Storage' in Library Manager, or replace the whole library folder.{update}" );
+				return new Notice( "error", "Library blocked", $"Library {libraryVersion} is blocked by this server. Update it before pushing.{update}" );
 			case "unsupported":
 				return new Notice( "error", "Library unsupported", $"Library {libraryVersion} is below this server's minimum{( string.IsNullOrEmpty( serverMinimum ) ? "" : $" ({serverMinimum})" )}. Update it before pushing.{update}" );
 			case "deprecated":
 				var date = string.IsNullOrEmpty( sunset ) ? "an announced date" : sunset;
 				return new Notice( "modal", "Library deprecated",
-					$"Library {libraryVersion} still works but is deprecated and stops being supported on {date}. Update 'Network Storage' in Library Manager.{update}" );
+					$"Library {libraryVersion} still works but is deprecated and stops being supported on {date}.{update}" );
 			case "outdated":
 				return new Notice( "warning", "Library update available", $"Library {libraryVersion} is outdated for this server.{update}{( serverWarning is null ? "" : " " + serverWarning )}" );
 		}
 
-		if ( packageNewer )
-			return new Notice( "info", "Library update available", $"A newer library revision (1.0.{latestRevision}) is published. Restart the editor after updating.{( serverWarning is null ? "" : " " + serverWarning )}" );
+		if ( newer )
+			return new Notice( "info", "Library update available", $"This project has {libraryVersion}.{update}{( serverWarning is null ? "" : " " + serverWarning )}" );
 		return serverWarning is null ? null : new Notice( "warning", "Server is older than this library", serverWarning );
 	}
+
+	/// <summary>Package revisions ended with s&amp;box library packages (26.12), so both revision arguments are ignored.</summary>
+	[Obsolete( "Pass the latest release version instead of package revisions." )]
+	public static Notice Evaluate( string status, string libraryVersion, long? localRevision, long? latestRevision, string sunset,
+		string serverVersion, IReadOnlyCollection<string> capabilities, string serverMinimum )
+		=> Evaluate( status, libraryVersion, null, sunset, serverVersion, capabilities, serverMinimum );
+
+	/// <summary>Always null: a source install has no package revision.</summary>
+	[Obsolete( "Use NetworkStorage.LibraryVersion." )]
+	public static long? ReadLocalRevision( string projectRoot ) => null;
 
 	/// <summary>Says which features are off when the server is older than the library baseline or lacks a capability.</summary>
 	public static string ServerWarning( string serverVersion, IReadOnlyCollection<string> capabilities )
@@ -209,26 +215,5 @@ public static class EditorCompatibility
 		if ( string.IsNullOrWhiteSpace( text ) ) return false;
 		var core = text.TrimStart( 'v', 'V' ).Split( '-', '+' )[0];
 		return Version.TryParse( core, out version );
-	}
-
-	/// <summary>
-	/// The installed package revision (<c>1.0.{n}</c> in the library's <c>.version</c>), or null when there is nothing to
-	/// compare. A git checkout (a <c>.git</c> entry in the library folder) has null: its committed <c>.version</c> is not
-	/// updated when packages are published, so comparing it would report an update that is not needed (#52).
-	/// </summary>
-	public static long? ReadLocalRevision( string projectRoot )
-	{
-		try
-		{
-			var library = Path.Combine( projectRoot, "Libraries", "sboxcool.network-storage" );
-			var git = Path.Combine( library, ".git" );
-			if ( Directory.Exists( git ) || File.Exists( git ) ) return null;
-			var text = File.ReadAllText( Path.Combine( library, ".version" ) ).Trim();
-			const string prefix = "1.0.";
-			if ( text.StartsWith( prefix, StringComparison.Ordinal ) && long.TryParse( text[prefix.Length..], NumberStyles.None, CultureInfo.InvariantCulture, out var revision ) )
-				return revision;
-		}
-		catch ( Exception ) { }
-		return null;
 	}
 }

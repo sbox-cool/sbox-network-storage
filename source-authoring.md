@@ -175,8 +175,8 @@ The supported source syntax is a safe YAML subset:
 ## Local Validation And Canonical Preview
 
 ```powershell
-python Libraries/sboxcool.network-storage/Editor/source_compiler.py --project-root .
-python Libraries/sboxcool.network-storage/Editor/source_compiler.py --file "Editor/Network Storage/endpoints/mine-ore.endpoint.yml" --json
+python Editor/NetworkStorage/source_compiler.py --project-root .
+python Editor/NetworkStorage/source_compiler.py --file "Editor/Network Storage/endpoints/mine-ore.endpoint.yml" --json
 ```
 
 `sync.py --sources` validates locally, calls the backend `source-upgrade` route, writes safe backend upgrades, then uploads canonical definitions through the kind-specific management routes.
