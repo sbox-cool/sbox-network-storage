@@ -1,42 +1,42 @@
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
-from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Editor"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "Editor"), str(ROOT / "tools")]
+import package
 import sync
 
 
-class LibraryRevisionTests(unittest.TestCase):
-    def test_missing_package_revision_is_optional(self):
+class ReleaseLayoutTests(unittest.TestCase):
+    def test_zip_holds_only_the_two_library_folders(self):
         with tempfile.TemporaryDirectory() as directory:
-            with patch.object(sync, "_library_root", Path(directory)):
-                self.assertIsNone(sync.read_library_revision())
+            archive = package.build_zip(Path(directory))
+            self.assertEqual(f"network-storage-{sync.LIBRARY_VERSION}.zip", archive.name)
+            names = zipfile.ZipFile(archive).namelist()
+        self.assertIn("Code/NetworkStorage/Core/NetworkStorageClient.cs", names)
+        self.assertIn("Editor/NetworkStorage/sync.py", names)
+        self.assertIn("Editor/NetworkStorage/LICENSE", names)
+        strays = [n for n in names if not n.startswith(("Code/NetworkStorage/", "Editor/NetworkStorage/"))]
+        self.assertEqual([], strays)
+        # The engine generates project files; a shipped one would describe the wrong project.
+        self.assertEqual([], [n for n in names if n.endswith((".csproj", "launchSettings.json"))])
 
-    def test_package_revision_preserves_positive_int64_values(self):
-        cases = {
-            "1.0.309133\n": "309133",
-            "1.0.000309133": "309133",
-            "1.0.2147483648": "2147483648",
-            "1.0.9223372036854775807": "9223372036854775807",
-        }
-        self.check_revisions(cases)
-
-    def test_invalid_package_revisions_are_omitted_not_game_or_semver_identity(self):
-        self.check_revisions(dict.fromkeys([
-            "", "1.1.0", "309133", "1.0.0", "1.0.-1", "1.0.+1",
-            "1.0.9223372036854775808", "1.0.309133-extra", "1.0." + "9" * 5000,
-        ]))
-
-    def check_revisions(self, cases):
+    def test_install_replaces_an_older_copy_and_sync_runs_from_there(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            with patch.object(sync, "_library_root", root):
-                for value, expected in cases.items():
-                    with self.subTest(value=value[:64]):
-                        (root / ".version").write_text(value, encoding="utf-8")
-                        self.assertEqual(expected, sync.read_library_revision())
+            project = Path(directory)
+            (project / "game.sbproj").write_text("{}", encoding="utf-8")
+            stale = project / "Code/NetworkStorage/Removed.cs"
+            stale.parent.mkdir(parents=True)
+            stale.write_text("old", encoding="utf-8")
+            package.install(project)
+            self.assertFalse(stale.exists())
+            script = project / "Editor/NetworkStorage/sync.py"
+            self.assertEqual(package.library_version(), sync.read_library_version(script))
+            subprocess.run([sys.executable, str(script), "--help"], check=True, capture_output=True)
 
 
 if __name__ == "__main__":

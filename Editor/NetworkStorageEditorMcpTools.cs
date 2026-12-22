@@ -108,7 +108,8 @@ public static class NetworkStorageEditorMcpTools
 	/// <summary>
 	/// Validates, preflights and pushes all endpoints, collections and workflows in one batch. With verify=true it re-reads
 	/// the server and compares every resource to local source, re-pushing and polling mismatches on the same schedule as the
-	/// Sync Tool's Push Live. Returns per-step and per-resource results. Next: ns_auto_test or ns_run_tests.
+	/// Sync Tool's Push Live, then regenerates Code/Data/NetworkStorage. Returns per-step and per-resource results.
+	/// Next: ns_auto_test or ns_run_tests.
 	/// </summary>
 	/// <param name="target">Publish target: "live" (default) or "next".</param>
 	/// <param name="verify">When true (default), read back and compare each resource after the push.</param>
@@ -140,10 +141,14 @@ public static class NetworkStorageEditorMcpTools
 		steps.Add( new { name = "push", ok = true, counts = set.Counts } );
 
 		if ( !verify )
+		{
+			steps.Add( new { name = "codegen", ok = true, files = CodeGenerator.Generate() } );
 			return new { ok = true, target, counts = set.Counts, steps };
+		}
 
 		var verification = await VerifyPushAsync( target );
 		steps.Add( new { name = "verify", ok = verification.Ok } );
+		steps.Add( new { name = "codegen", ok = true, files = CodeGenerator.Generate() } );
 
 		return new { ok = verification.Ok, target, counts = set.Counts, steps, verification = verification.Report };
 	}

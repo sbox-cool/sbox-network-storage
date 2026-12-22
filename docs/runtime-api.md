@@ -46,7 +46,7 @@ if ( result.HasValue )
 | `ListRecords` / `CreateRecord` / `RenameRecord` / `DeleteRecord` | Multi-record save slots. |
 | `TrackAnalyticsEvent(eventType, payload?)` | Custom Player Analytics event; the name must be listed in the project's analytics settings. |
 | `NetworkStorageAnalytics.Warning/Error/SessionStart/SessionEnd` | Warnings, caught exceptions and session boundaries on the player timeline. |
-| `LibraryVersion` / `MinServerVersion` | Library SemVer (`1.2.1`, unreleased candidate) and the oldest supported self-hosted server (`0.4.0`, metadata only). |
+| `LibraryVersion` / `MinServerVersion` | Library SemVer and the oldest supported self-hosted server (`0.4.0`, metadata only). |
 | `ServerVersion` / `LibraryStatus` / `OnLibraryStatusChanged` / `HasCapability(name)` | What the server reported; see [server compatibility](#server-compatibility-status). |
 | `SendAsync(NetworkStorageRequest)` | Send any `/v3` (or `api.root`) request and get a `NetworkStorageResult` back. Never throws; see [generic requests](#generic-requests). |
 
@@ -193,13 +193,12 @@ The library reads `x-ns-server-version` and `x-ns-library-status` from responses
 
 A `426 LIBRARY_UNSUPPORTED` or `LIBRARY_BLOCKED` response is surfaced through
 `TryGetLastEndpointError` and logged once. In the editor, Setup and the Sync Tool show a banner for
-`outdated`/`unknown` (or a newer published revision), a once-per-session dialog for `deprecated`,
+`outdated`/`unknown` (or a newer release), a once-per-session dialog for `deprecated`,
 and refuse **Push All** for `unsupported`/`blocked`; Pull and Test Live keep working. Nothing here
 runs in play mode or published games.
 
 Runtime, Sync Tool and Python sync requests send `x-ns-library-version`. Editor tools also send
-`x-ns-client-type: editor` and, when the installed `.version` has a positive revision,
-`x-ns-library-revision`. Runtime never reads `.version`. These headers are self-reported
+`x-ns-client-type: editor`. These headers are self-reported
 diagnostics, not authentication.
 
 ## Helpers
