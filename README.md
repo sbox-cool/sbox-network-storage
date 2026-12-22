@@ -5,6 +5,7 @@ values and sync your backend's rules from the editor. Works with the open-source
 [self-hosted server](https://github.com/sbox-cool/sbox-network-storage-server) and the managed
 [sbox.cool](https://sbox.cool/tools/network-storage) service.
 
+**[Download the library (.zip)](https://github.com/sbox-cool/sbox-network-storage/releases/latest/download/network-storage.zip)** ·
 [Install](docs/getting-started.md#install) · [Website](https://sboxns.com) ·
 [Docs](https://sboxns.com/docs/) · [Discord](https://sboxns.com/discord-invite) ·
 [Managed service wiki](https://sbox.cool/wiki/network-storage-v3)
@@ -13,9 +14,9 @@ values and sync your backend's rules from the editor. Works with the open-source
 
 ## Quick start
 
-1. **Install**: extract `network-storage-<version>.zip` from the
-   [latest release](https://github.com/sbox-cool/sbox-network-storage/releases/latest) into your
-   project folder and restart the editor. s&box 26.12 removed Library Manager;
+1. **Install**: extract
+   [`network-storage.zip`](https://github.com/sbox-cool/sbox-network-storage/releases/latest/download/network-storage.zip)
+   into your project folder and restart the editor. s&box 26.12 removed Library Manager;
    [details](docs/getting-started.md#install).
 2. **Configure** in **Editor > Network Storage > Setup** with your project ID, public key, secret
    key and (for a self-hosted server) base URL. The secret key stays in `Editor/` and never ships.

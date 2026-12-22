@@ -32,4 +32,6 @@ jobs:
             echo "::error::Tag $TAG does not match LibraryVersion ($(ls dist))"
             exit 1
           fi
+          # Same bytes under a name that never changes, for the website's and README's download links.
+          cp "dist/network-storage-${TAG#v}.zip" dist/network-storage.zip
           gh release create "$TAG" dist/*.zip dist/SHA256SUMS --verify-tag --latest --title "Network Storage ${TAG#v}" --generate-notes
