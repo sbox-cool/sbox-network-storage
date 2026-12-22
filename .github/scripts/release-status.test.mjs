@@ -8,13 +8,12 @@ import {
   INSTALL_MAIN,
   libraryVersionFromSource,
   newestEngineTag,
-  newestRevisionRelease,
   PENDING_CAP,
   pickCiRun,
   publishedAtOf,
   revisionOfTag,
+  RELEASES_URL,
   selectPending,
-  STORE_URL,
 } from './release-status.mjs';
 
 const SHA_A = 'a'.repeat(40);
@@ -34,20 +33,6 @@ test('revisionOfTag accepts only r<digits>', () => {
   assert.equal(revisionOfTag('r423774'), 423774);
   assert.equal(revisionOfTag('v1.0.309133'), null);
   assert.equal(revisionOfTag(undefined), null);
-});
-
-test('newestRevisionRelease picks the highest non-draft revision', () => {
-  const releases = [
-    { tag_name: 'r100', draft: false },
-    { tag_name: 'r900', draft: true },
-    { tag_name: 'r423774', draft: false, published_at: 'x' },
-    { tag_name: 'v1.0.309133', draft: false },
-    { tag_name: 'r422519', draft: false },
-  ];
-  const best = newestRevisionRelease(releases);
-  assert.equal(best.tag, 'r423774');
-  assert.equal(best.revision, 423774);
-  assert.equal(newestRevisionRelease([{ tag_name: 'v1', draft: false }]), null);
 });
 
 test('publishedAtOf prefers the sbox.game date in the release body', () => {
@@ -177,7 +162,7 @@ test('buildStatus with no inputs keeps the full shape and uses nulls', () => {
     schema: 1,
     generatedAt: '2026-10-16T12:00:00Z',
     library: {
-      published: { revision: null, version: null, commit: null, publishedAt: null, url: STORE_URL },
+      published: { revision: null, version: null, commit: null, publishedAt: null, url: RELEASES_URL },
       main: {
         version: null,
         commit: null,
@@ -207,6 +192,7 @@ test('buildStatus assembles a full status and computes engine lag', () => {
         version: '1.1.0',
         commit: SHA_A,
         publishedAt: '2026-10-10T08:12:25.000Z',
+        url: 'https://example/r423774',
       },
       main: {
         version: '1.2.0',
@@ -227,7 +213,7 @@ test('buildStatus assembles a full status and computes engine lag', () => {
       pendingSince: null,
     },
   });
-  assert.equal(status.library.published.url, STORE_URL);
+  assert.equal(status.library.published.url, 'https://example/r423774');
   assert.equal(status.library.pending[0].number, 41);
   assert.deepEqual(status.library.pending[0], {
     number: 41,

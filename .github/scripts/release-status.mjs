@@ -25,7 +25,7 @@ export const SCHEMA = 1;
 export const DEFAULT_LIBRARY_REPO = 'sbox-cool/sbox-network-storage';
 export const SERVER_REPO = 'sbox-cool/sbox-network-storage-server';
 export const ENGINE_REPO = 'Facepunch/sbox-public';
-export const STORE_URL = 'https://sbox.game/sboxcool/network-storage';
+export const RELEASES_URL = 'https://github.com/sbox-cool/sbox-network-storage/releases/latest';
 export const LIBRARY_VERSION_FILE = 'Code/Core/NetworkStorageClient.cs';
 export const CI_WORKFLOW_FILE = 'compat-gate.yml';
 export const CI_ARTIFACT = 'engine-main';
@@ -51,23 +51,9 @@ export function revisionOfTag(tag) {
   return match ? Number(match[1]) : null;
 }
 
-/** Newest non-draft `r<revision>` release: { tag, revision, release } or null. */
-export function newestRevisionRelease(releases) {
-  let best = null;
-  for (const release of releases) {
-    if (release.draft) continue;
-    const revision = revisionOfTag(release.tag_name);
-    if (revision !== null && (best === null || revision > best.revision)) {
-      best = { tag: release.tag_name, revision, release };
-    }
-  }
-  return best;
-}
-
 /**
- * sbox.game publish date. sbox-revisions.mjs writes it into the release body as
- * "- **Published:** <date>"; the GitHub release date is the sync time and only
- * the fallback.
+ * Publish date. The old sbox.game revision releases carry theirs in the body as
+ * "- **Published:** <date>" because the GitHub date was only the sync time.
  */
 export function publishedAtOf(release) {
   const match = /^- \*\*Published:\*\*\s*(\S+)/m.exec(release.body ?? '');
@@ -106,7 +92,7 @@ export function newestEngineTag(tags) {
 
 /**
  * LibraryVersion from NetworkStorageClient.cs. Source without the constant is the
- * legacy 1.0 line (same rule as sbox-revisions.mjs); a missing file passes ''.
+ * legacy 1.0 line; a missing file passes ''.
  */
 export function libraryVersionFromSource(text) {
   const match = /public\s+const\s+string\s+LibraryVersion\s*=\s*"([^"]+)"/.exec(text ?? '');
@@ -191,7 +177,7 @@ export function buildStatus({ generatedAt, library, engine, server }) {
     schema: SCHEMA,
     generatedAt,
     library: {
-      published: { ...pick(published, ['revision', 'version', 'commit', 'publishedAt']), url: STORE_URL },
+      published: { ...pick(published, ['revision', 'version', 'commit', 'publishedAt']), url: published?.url ?? RELEASES_URL },
       main: {
         ...pick(main, ['version', 'commit', 'committedAt']),
         ci: {
@@ -345,8 +331,7 @@ async function mainCi(repo, sha) {
 }
 
 async function collectLibrary(repo) {
-  const releases = await ghAll(`repos/${repo}/releases`);
-  const newest = newestRevisionRelease(releases);
+  const newest = await gh(`repos/${repo}/releases/latest`);
   const mainHead = await commitInfo(repo, 'main');
   const mainVersion = await libraryVersionAt(repo, mainHead.sha);
 
@@ -354,12 +339,13 @@ async function collectLibrary(repo) {
   let pending = null;
   let pendingSince = null;
   if (newest) {
-    const commit = await commitOfTag(repo, newest.tag);
+    const commit = await commitOfTag(repo, newest.tag_name);
     published = {
-      revision: newest.revision,
+      revision: revisionOfTag(newest.tag_name),
       version: await libraryVersionAt(repo, commit),
       commit,
-      publishedAt: publishedAtOf(newest.release),
+      publishedAt: publishedAtOf(newest),
+      url: newest.html_url,
     };
     const shas = await commitsAhead(repo, commit, mainHead.sha);
     ({ pending, pendingSince } = selectPending(await pullsOfCommits(repo, shas)));

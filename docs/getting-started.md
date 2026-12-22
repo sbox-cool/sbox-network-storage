@@ -2,56 +2,40 @@
 
 ## Install
 
-### From s&box (recommended)
+s&box 26.12 removed Library Manager and no longer compiles a project's `Libraries/` folder. The library is
+now part of your project's own source.
 
-Install from [sbox.game/sboxcool/network-storage](https://sbox.game/sboxcool/network-storage), or in
-the editor:
+1. Download `network-storage-<version>.zip` from the
+   [latest release](https://github.com/sbox-cool/sbox-network-storage/releases/latest).
+2. Extract it into your project folder, next to the `.sbproj`. It adds `Code/NetworkStorage/` and
+   `Editor/NetworkStorage/`.
+3. Restart the editor. **Editor > Network Storage** appears in the menu.
 
-1. Open **Editor > Library Manager**.
-2. Search for **Network Storage** and pick the one published by **sboxcool**. Do not install
-   copies from other authors.
-3. Click **Add to Project**. The library appears in your project's `Libraries/` folder.
+Commit both folders with your project.
 
-### Manual (git)
+### Moving from Library Manager
 
-```sh
-cd "YourProject/Libraries"
-git clone https://github.com/sbox-cool/sbox-network-storage "Network Storage by sboxcool"
-# or, as a submodule from the project root:
-git submodule add https://github.com/sbox-cool/sbox-network-storage "Libraries/Network Storage by sboxcool"
-```
-
-The editor does not pick up a library folder added while it is running: restart the editor (or
-reopen the project) after cloning. Checked on s&box 26.10.13.
+Install as above, then delete `Libraries/sboxcool.network-storage`. Your settings, keys and YAML sources in
+`Editor/Network Storage/` (with a space) stay where they are.
 
 ### Updating
 
-Use **Library Manager**; it replaces the library folder. For a manual install, `git pull` inside
-the folder, or delete the old `Libraries/<library folder>` completely and install again. **Do not
-copy new files over an old install**: files moved between versions (for example `JsonHelpers.cs`,
-`NetLog.cs` and `NetworkStorageClient.cs` now live under `Code/Core/`) would exist twice and the
-project fails to compile with duplicate-type errors (CS0121).
+Run **Editor > Network Storage > Check for Updates**, then restart the editor. It verifies the download and
+replaces both library folders, so keep your own code out of them.
 
-**Restart the editor after every update.** The editor loads the library's menu and `ns_*` MCP tools at
-startup. After an in-session update the project can compile while the Network Storage menu and tools
-stay missing, and `instance_status` can remain `IsLoading`, until the editor restarts.
-
-Library versions before `1.0.309133` do not start on s&box editor 26.10 or later
-(`Constructor on type 'SyncToolWindow' not found`). Update the library.
+To update by hand, delete `Code/NetworkStorage` and `Editor/NetworkStorage` first, then extract the new zip.
+**Do not extract over an old install**: a file the new version dropped would stay behind and define its types twice.
 
 ### Unreleased features (`main`)
 
-`main` can contain merged fixes that are not yet published on sbox.game. The self-hosted owner
+`main` can contain merged fixes that are not yet released. The self-hosted owner
 dashboard lists them, with how long they have waited. To try them:
 
 1. Close the editor.
-2. Delete (or back up) the library folder in `Libraries/`.
-3. Extract `https://github.com/sbox-cool/sbox-network-storage/archive/refs/heads/main.zip` into
-   `Libraries/` and rename `sbox-network-storage-main` to `sboxcool.network-storage`, or `git clone`
-   the repository into that folder.
-4. Start the editor.
+2. Clone the repository outside your project and run `python tools/package.py --install <project folder>` in it.
+3. Start the editor.
 
-To go back, delete that folder and install from sbox.game. Unreleased code has passed the GitHub
+To go back, install the latest release. Unreleased code has passed the GitHub
 Actions compat gate but not the native editor run a published release requires: do not ship games
 built on it. `main` can need a newer server than the published library.
 

@@ -536,7 +536,7 @@ public static partial class SyncToolConfig
 		=> Abs( $"{CollectionsPath}/{mapping.Collection}.collection.yml" );
 
 	/// <summary>Path to sync.py script inside the network-storage library.</summary>
-	public static string SyncPyPath => "Libraries/sboxcool.network-storage/Editor/sync.py";
+	public static string SyncPyPath => $"{LibraryUpdater.EditorFolder}/sync.py";
 
 	/// <summary>
 	/// Update the proxy-enabled preference and re-save config.

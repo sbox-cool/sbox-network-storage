@@ -20,7 +20,7 @@ and the server's [docs/compatibility.md](https://github.com/sbox-cool/sbox-netwo
 | Engine (server latest-release) | pushes to `main`, nightly, dispatch, and pull requests that touch engine-relevant paths | The library under test runs in a real s&box dedicated server with the **latest published server release** (`sbox-ns.exe` from the release zip, SHA256 checked against `SHA256SUMS`) | `sbox-cli-e2e` fails |
 | Engine (server oldest-supported) | same as above | The same library against the release named by its own `NetworkStorage.MinServerVersion` (`v0.4.0` today), the oldest server it promises to work with, for owners who never update | `sbox-cli-e2e` fails |
 | Engine (server main) | same as above | The same library runs against the server ref in `SERVER_REF` (`main`, which carries `run.cs` and `--server-binary` since server PR #97), built from source | `sbox-cli-e2e` fails |
-| Engine (published revision) | pushes to `main` and nightly | The newest published library revision (`r<revision>` release tag) runs against the latest server release. Skipped while the library has no `r<revision>` release | `sbox-cli-e2e` fails |
+| Engine (published revision) | pushes to `main` and nightly | The latest library release runs against the latest server release | `sbox-cli-e2e` fails |
 | Nightly failure issue | pushes and nightly, on engine failure | Opens or updates one `compat` issue per failing leg | never (informational) |
 | Compat gate | always | Aggregates every job above | any job failed or was cancelled |
 
@@ -53,8 +53,8 @@ policy ([compatibility.md](https://github.com/sbox-cool/sbox-network-storage-ser
 - No native s&box editor run is needed to open, merge or release a change, and no label is
   needed. A native run (Windows PC, Steam build) is reserved for two things: a library
   release (one `pass` row for the version being published, recorded in the server's
-  `compat/library-matrix.json` before the version is published to sbox.game or Library
-  Manager), and periodic engine parity checks. GUI-only behaviour that the harness cannot
+  `compat/library-matrix.json` before the version is
+  released), and periodic engine parity checks. GUI-only behaviour that the harness cannot
   script is checked by the native run before a library release.
 
 Non-code PRs (docs, CI, tests outside `Code/`, `Editor/`) pass this job without an engine run.

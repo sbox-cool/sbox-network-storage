@@ -480,6 +480,8 @@ public class SetupWindow : PaintedWindow
 
 		SyncToolConfig.Save( secretKey, publicKey, projectId, baseUrl, SyncToolConfig.DataSourceMode.ApiOnly, dataFolder, cdnUrl );
 		SyncToolConfig.SetSecurityKeyFingerprint( _securityKeyFingerprintInput.Text?.Trim() ?? "" );
+		// Players joining a host started from the editor receive compiled code but not the credentials file.
+		CodeGenerator.Generate();
 
 		// Warn about non-standard prefixes but still save
 		var warnings = "";

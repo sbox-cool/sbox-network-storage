@@ -3,14 +3,14 @@
 sync.py — Push local Network Storage source data (collections, endpoints, workflows)
 to the sbox.cool management API, and generate collection YAML source from C# data files.
 
-This script lives inside the network-storage library and is invoked by the
+This script ships in a project's Editor/NetworkStorage folder and is invoked by the
 editor Sync Tool. It requires --project-root to locate the game project.
 
 Usage (from the editor, project root is passed automatically):
-    python <lib>/Editor/sync.py --project-root <dir>                  # push everything
-    python <lib>/Editor/sync.py --project-root <dir> --generate       # generate from C#
-    python <lib>/Editor/sync.py --project-root <dir> --sources        # push YAML source definitions
-    python <lib>/Editor/sync.py --project-root <dir> --validate       # check credentials
+    python Editor/NetworkStorage/sync.py --project-root <dir>              # push everything
+    python Editor/NetworkStorage/sync.py --project-root <dir> --generate   # generate from C#
+    python Editor/NetworkStorage/sync.py --project-root <dir> --sources    # push YAML source definitions
+    python Editor/NetworkStorage/sync.py --project-root <dir> --validate   # check credentials
 """
 
 import sys as _sys
@@ -48,26 +48,15 @@ class _NoRedirectHandler(HTTPRedirectHandler):
 _secret_opener = build_opener(_NoRedirectHandler)
 
 # Read the runtime constant rather than maintaining a second release version.
-_library_root = Path(__file__).resolve().parent.parent
-_version_source = (_library_root / "Code/Core/NetworkStorageClient.cs").read_text(encoding="utf-8")
-LIBRARY_VERSION = re.search(r'public const string LibraryVersion = "([^"]+)";', _version_source).group(1)
+def read_library_version(script=Path(__file__)):
+    """LibraryVersion from the runtime client beside this script: in a project install, or in the library repository."""
+    editor = script.resolve().parent
+    installed = editor.parents[1] / "Code/NetworkStorage/Core/NetworkStorageClient.cs"
+    client = installed if installed.is_file() else editor.parent / "Code/Core/NetworkStorageClient.cs"
+    return re.search(r'public const string LibraryVersion = "([^"]+)";', client.read_text(encoding="utf-8")).group(1)
 
 
-def read_library_revision():
-    """The package revision is optional, positive Int64 metadata, not SemVer."""
-    try:
-        value = (_library_root / ".version").read_text(encoding="utf-8").strip()
-    except (OSError, UnicodeError):
-        return None
-    match = re.fullmatch(r"1\.0\.([0-9]+)", value)
-    if match:
-        digits = match[1].lstrip("0") or "0"
-        if len(digits) <= 19 and 0 < int(digits) <= 9223372036854775807:
-            return str(int(digits))
-    return None
-
-
-LIBRARY_REVISION = read_library_revision()
+LIBRARY_VERSION = read_library_version()
 
 # ── Paths (set in main() from --project-root) ────────────────────
 
@@ -181,7 +170,7 @@ def secret_transport_allowed(base_url):
 
 
 def api_headers(config):
-    headers = {
+    return {
         "x-api-key": config["secretKey"],
         "x-public-key": config["publicKey"],
         "Content-Type": "application/json",
@@ -190,9 +179,6 @@ def api_headers(config):
         "x-ns-client-type": "editor",
         "X-Correlation-ID": uuid.uuid4().hex,
     }
-    if LIBRARY_REVISION is not None:
-        headers["x-ns-library-revision"] = LIBRARY_REVISION
-    return headers
 
 
 API_TIMEOUT_SECONDS = 30
