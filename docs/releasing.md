@@ -29,7 +29,7 @@ releases are the sbox.game packages published before that; the last one is `r429
    publishes it as the latest release. **Check for Updates** in the editor offers it from then on.
 5. Add the tested server, engine and provider pairings with evidence links to the release notes.
 
-The updater accepts only a `network-storage-X.Y.Z.zip` asset whose bytes match the SHA-256 digest GitHub
-reports for it. Renaming the asset or its folders breaks updates from every released version.
+The updater reads the latest release's `SHA256SUMS` and installs the `network-storage-X.Y.Z.zip` it lists only
+when the bytes match. Renaming either asset or the zip's folders breaks updates from every released version.
 
 For rollback, replace both library folders with an earlier release, then republish the game.

@@ -2,9 +2,10 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
-using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Editor;
 using Sandbox;
@@ -19,7 +20,8 @@ public static class LibraryUpdater
 	public const string EditorFolder = "Editor/NetworkStorage";
 	public const string ReleasesUrl = "https://github.com/sbox-cool/sbox-network-storage/releases";
 
-	private const string LatestReleaseUrl = "https://api.github.com/repos/sbox-cool/sbox-network-storage/releases/latest";
+	// The plain download URL: the GitHub API allows only 60 anonymous requests an hour per address.
+	private const string LatestChecksumsUrl = ReleasesUrl + "/latest/download/SHA256SUMS";
 	private static readonly string[] Folders = { CodeFolder, EditorFolder };
 	private static readonly HttpClient _http = CreateClient();
 	private static bool _busy;
@@ -36,27 +38,19 @@ public static class LibraryUpdater
 	/// <summary>The newest release that carries an installable zip, or null when there is none.</summary>
 	public static async Task<Release> FetchLatestAsync()
 	{
-		using var response = await _http.GetAsync( LatestReleaseUrl );
+		using var response = await _http.GetAsync( LatestChecksumsUrl );
+		if ( response.StatusCode == HttpStatusCode.NotFound ) return null;
 		response.EnsureSuccessStatusCode();
-		return ParseRelease( await response.Content.ReadAsStringAsync() );
+		return ParseChecksums( await response.Content.ReadAsStringAsync() );
 	}
 
-	/// <summary>Reads a GitHub release. Releases from before the source install have no zip with a digest and give null.</summary>
-	public static Release ParseRelease( string json )
+	/// <summary>Reads the library zip's line in a release's SHA256SUMS, or null when it lists none.</summary>
+	public static Release ParseChecksums( string checksums )
 	{
-		using var document = JsonDocument.Parse( json );
-		var root = document.RootElement;
-		var version = root.GetProperty( "tag_name" ).GetString()?.TrimStart( 'v' );
-		if ( !root.TryGetProperty( "assets", out var assets ) ) return null;
-		foreach ( var asset in assets.EnumerateArray() )
-		{
-			if ( asset.GetProperty( "name" ).GetString() != $"network-storage-{version}.zip" ) continue;
-			const string prefix = "sha256:";
-			var digest = asset.TryGetProperty( "digest", out var d ) ? d.GetString() : null;
-			if ( digest is null || !digest.StartsWith( prefix, StringComparison.Ordinal ) ) return null;
-			return new Release( version, asset.GetProperty( "browser_download_url" ).GetString(), digest[prefix.Length..] );
-		}
-		return null;
+		var match = Regex.Match( checksums ?? "", @"^([0-9a-f]{64})  (network-storage-(\d+\.\d+\.\d+)\.zip)\r?$", RegexOptions.Multiline );
+		if ( !match.Success ) return null;
+		var version = match.Groups[3].Value;
+		return new Release( version, $"{ReleasesUrl}/download/v{version}/{match.Groups[2].Value}", match.Groups[1].Value );
 	}
 
 	public static bool IsNewer( string candidate, string installed )
@@ -105,8 +99,8 @@ public static class LibraryUpdater
 	}
 
 	/// <summary>
-	/// Replaces both library folders with the archive's. Everything is verified and extracted first, and the old folders
-	/// come back if the swap fails, so a project is never left with half a library.
+	/// Replaces the contents of both library folders with the archive's. Everything is verified and extracted first, and
+	/// the old files come back if replacing them fails, so a project is never left with half a library.
 	/// </summary>
 	public static void Install( byte[] archive, string sha256, string projectRoot )
 	{
@@ -114,7 +108,7 @@ public static class LibraryUpdater
 		if ( !string.Equals( actual, sha256, StringComparison.OrdinalIgnoreCase ) )
 			throw new InvalidDataException( $"The download does not match its published SHA-256 ({sha256})." );
 
-		// Inside the project so the folder moves stay on one volume; .sbox is local data that s&box projects ignore in git.
+		// .sbox is local data that s&box projects ignore in git.
 		var work = Path.Combine( projectRoot, ".sbox", "network-storage-update" );
 		if ( Directory.Exists( work ) ) Directory.Delete( work, true );
 		var incoming = Path.Combine( work, "new" );
@@ -136,32 +130,37 @@ public static class LibraryUpdater
 			if ( !Directory.Exists( Path.Combine( incoming, folder ) ) )
 				throw new InvalidDataException( $"The archive has no {folder} folder." );
 
+		foreach ( var folder in Folders )
+			Mirror( Path.Combine( projectRoot, folder ), Path.Combine( previous, folder ) );
 		try
 		{
 			foreach ( var folder in Folders )
-			{
-				Move( Path.Combine( projectRoot, folder ), Path.Combine( previous, folder ) );
-				Move( Path.Combine( incoming, folder ), Path.Combine( projectRoot, folder ) );
-			}
+				Mirror( Path.Combine( incoming, folder ), Path.Combine( projectRoot, folder ) );
 		}
 		catch
 		{
 			foreach ( var folder in Folders )
-			{
-				var backup = Path.Combine( previous, folder );
-				if ( !Directory.Exists( backup ) ) continue;
-				var target = Path.Combine( projectRoot, folder );
-				if ( Directory.Exists( target ) ) Directory.Delete( target, true );
-				Move( backup, target );
-			}
+				Mirror( Path.Combine( previous, folder ), Path.Combine( projectRoot, folder ) );
 			throw;
 		}
 	}
 
-	private static void Move( string from, string to )
+	/// <summary>
+	/// Makes the files under <paramref name="to"/> match <paramref name="from"/>. Works on files because the editor keeps
+	/// the project's folders open for change notifications, and Windows refuses to move an open folder.
+	/// </summary>
+	private static void Mirror( string from, string to )
 	{
-		if ( !Directory.Exists( from ) ) return;
-		Directory.CreateDirectory( Path.GetDirectoryName( to ) );
-		Directory.Move( from, to );
+		Directory.CreateDirectory( from );
+		Directory.CreateDirectory( to );
+		foreach ( var file in Directory.GetFiles( to, "*", SearchOption.AllDirectories ) )
+			if ( !File.Exists( Path.Combine( from, Path.GetRelativePath( to, file ) ) ) )
+				File.Delete( file );
+		foreach ( var file in Directory.GetFiles( from, "*", SearchOption.AllDirectories ) )
+		{
+			var target = Path.Combine( to, Path.GetRelativePath( from, file ) );
+			Directory.CreateDirectory( Path.GetDirectoryName( target ) );
+			File.Copy( file, target, true );
+		}
 	}
 }

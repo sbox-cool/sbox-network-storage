@@ -107,11 +107,13 @@ public class NetworkStorageCompatibilityTests
 	[TestMethod]
 	public void Updater_ReadsOnlyReleasesWithAVerifiableZip()
 	{
-		const string Json = """{"tag_name":"v1.4.0","assets":[{"name":"SHA256SUMS","browser_download_url":"https://x/sums"},{"name":"network-storage-1.4.0.zip","browser_download_url":"https://x/zip","digest":"sha256:ab12"}]}""";
-		Assert.AreEqual( new LibraryUpdater.Release( "1.4.0", "https://x/zip", "ab12" ), LibraryUpdater.ParseRelease( Json ) );
-		Assert.IsNull( LibraryUpdater.ParseRelease( Json.Replace( "sha256:ab12", "" ) ) );
-		// The last sbox.game revision release has no assets.
-		Assert.IsNull( LibraryUpdater.ParseRelease( """{"tag_name":"r429205","assets":[]}""" ) );
+		var sha = new string( 'a', 64 );
+		Assert.AreEqual(
+			new LibraryUpdater.Release( "1.4.0", "https://github.com/sbox-cool/sbox-network-storage/releases/download/v1.4.0/network-storage-1.4.0.zip", sha ),
+			LibraryUpdater.ParseChecksums( $"{sha}  network-storage-1.4.0.zip\n" ) );
+		Assert.IsNull( LibraryUpdater.ParseChecksums( $"{sha}  something-else-1.4.0.zip\n" ) );
+		Assert.IsNull( LibraryUpdater.ParseChecksums( "abc  network-storage-1.4.0.zip\n" ) );
+		Assert.IsNull( LibraryUpdater.ParseChecksums( "<html>not found</html>" ) );
 
 		Assert.IsTrue( LibraryUpdater.IsNewer( "1.10.0", "1.9.0" ) );
 		Assert.IsFalse( LibraryUpdater.IsNewer( "1.3.0", "1.3.0" ) );
