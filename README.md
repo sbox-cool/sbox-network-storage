@@ -13,7 +13,7 @@ values and sync your backend's rules from the editor. Works with the open-source
 
 ## Quick start
 
-1. **Install** from **Editor > Library Manager**: search for *Network Storage* by **sboxcool**.
+1. **Install** from [sbox.game/sboxcool/network-storage](https://sbox.game/sboxcool/network-storage).
 2. **Configure** in **Editor > Network Storage > Setup** with your project ID, public key, secret
    key and (for a self-hosted server) base URL. The secret key stays in `Editor/` and never ships.
 3. **Call your server** from game code:

@@ -4,13 +4,8 @@
 
 ### From s&box (recommended)
 
-Install from [sbox.game/sboxcool/network-storage](https://sbox.game/sboxcool/network-storage), or in
-the editor:
-
-1. Open **Editor > Library Manager**.
-2. Search for **Network Storage** and pick the one published by **sboxcool**. Do not install
-   copies from other authors.
-3. Click **Add to Project**. The library appears in your project's `Libraries/` folder.
+Install from [sbox.game/sboxcool/network-storage](https://sbox.game/sboxcool/network-storage). Do not
+install copies from other authors.
 
 ### Manual (git)
 
@@ -26,7 +21,7 @@ reopen the project) after cloning. Checked on s&box 26.10.13.
 
 ### Updating
 
-Use **Library Manager**; it replaces the library folder. For a manual install, `git pull` inside
+Install the new version from the sbox.game page. For a manual install, `git pull` inside
 the folder, or delete the old `Libraries/<library folder>` completely and install again. **Do not
 copy new files over an old install**: files moved between versions (for example `JsonHelpers.cs`,
 `NetLog.cs` and `NetworkStorageClient.cs` now live under `Code/Core/`) would exist twice and the
