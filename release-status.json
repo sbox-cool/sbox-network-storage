@@ -1,45 +1,39 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T11:38:18.441Z",
+  "generatedAt": "2026-12-22T12:00:46.425Z",
   "library": {
     "published": {
-      "revision": 429205,
-      "version": "1.2.1",
-      "commit": "a49ac7bca8b27559382f623af83a72d7dde8f0dc",
-      "publishedAt": "2026-10-26T10:02:24.500Z",
-      "url": "https://github.com/sbox-cool/sbox-network-storage/releases/tag/r429205"
+      "revision": null,
+      "version": "1.3.0",
+      "commit": "d3c4ceb89157944006fb10136d79af0d69a66ad3",
+      "publishedAt": "2026-12-22T11:38:22Z",
+      "url": "https://github.com/sbox-cool/sbox-network-storage/releases/tag/v1.3.0"
     },
     "main": {
       "version": "1.3.0",
-      "commit": "96780827b2f2ae967fd1337dd6ac8e6a1950eba1",
-      "committedAt": "2026-12-22T11:37:59Z",
+      "commit": "410496f3825f2fe46610fc1d3e64cae2f3370e2b",
+      "committedAt": "2026-12-22T12:00:24Z",
       "ci": {
         "conclusion": "pending",
-        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/51047771602",
+        "runUrl": "https://github.com/sbox-cool/sbox-network-storage/actions/runs/51051990168",
         "engine": null
       }
     },
     "pending": [
       {
+        "number": 119,
+        "title": "Add direct download links and text for the retired sbox.game page",
+        "mergedAt": "2026-12-22T12:00:25Z",
+        "url": "https://github.com/sbox-cool/sbox-network-storage/pull/119"
+      },
+      {
         "number": 117,
         "title": "Ship the library as project source for s&box 26.12",
         "mergedAt": "2026-12-22T11:38:00Z",
         "url": "https://github.com/sbox-cool/sbox-network-storage/pull/117"
-      },
-      {
-        "number": 113,
-        "title": "Sync Tool: replace legacy JSON sources on pull",
-        "mergedAt": "2026-11-30T09:26:42Z",
-        "url": "https://github.com/sbox-cool/sbox-network-storage/pull/113"
-      },
-      {
-        "number": 105,
-        "title": "1.2.1: complete library backlog fixes for native Windows testing",
-        "mergedAt": "2026-11-03T05:35:37Z",
-        "url": "https://github.com/sbox-cool/sbox-network-storage/pull/105"
       }
     ],
-    "pendingSince": "2026-11-03T05:35:37Z",
+    "pendingSince": "2026-12-22T11:38:00Z",
     "installMain": {
       "zipUrl": "https://github.com/sbox-cool/sbox-network-storage/archive/refs/heads/main.zip",
       "docsUrl": "https://github.com/sbox-cool/sbox-network-storage#using-unreleased-features-main"
@@ -51,8 +45,8 @@
       "date": "2026-12-18T10:33:27Z",
       "url": "https://github.com/Facepunch/sbox-public/tree/26.12.18"
     },
-    "libraryBehind": true,
-    "daysBehind": 4
+    "libraryBehind": false,
+    "daysBehind": 0
   },
   "server": {
     "latestRelease": {
